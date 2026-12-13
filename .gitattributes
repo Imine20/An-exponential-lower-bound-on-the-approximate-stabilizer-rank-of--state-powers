@@ -1,0 +1,8 @@
+# Preserve the byte sequences covered by the RFC 3161 receipts.
+approximate_stabilizer_rank.tex -text
+approximate_stabilizer_rank.pdf binary
+timestamp/*.tsq binary
+timestamp/*.tsr binary
+timestamp/*.pem -text
+SHA256SUMS text eol=lf
+*.md text eol=lf

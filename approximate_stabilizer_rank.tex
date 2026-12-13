@@ -1,0 +1,1413 @@
+% Compile with pdfLaTeX twice (or latexmk -pdf). No bibliography processor,
+% external artwork, auxiliary data, or shell escape is required.
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=29mm,top=28mm,bottom=29mm,headheight=14pt,headsep=14pt]{geometry}
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage{newtxtext,newtxmath}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage{microtype}
+\usepackage{booktabs,xcolor,graphicx,tikz,fancyhdr}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{193752}
+\definecolor{blue}{HTML}{1E5079}
+\definecolor{teal}{HTML}{00756E}
+\definecolor{warm}{HTML}{A24E27}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=teal,urlcolor=blue,
+ pdfauthor={},pdftitle={An exponential lower bound on the approximate stabilizer rank of T-state powers},
+ pdfsubject={A conditional lower bound from arithmetic tensor geometry}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape Approximate stabilizer rank of \(T\)-state powers}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\renewcommand{\footrulewidth}{0pt}
+\setlength{\parindent}{1.35em}
+\setlength{\emergencystretch}{1.6em}
+\setlength{\abovedisplayskip}{8pt plus 2pt minus 3pt}
+\setlength{\belowdisplayskip}{8pt plus 2pt minus 3pt}
+\setlength{\jot}{4pt}
+\setlength{\textfloatsep}{14pt plus 3pt minus 4pt}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{inputthm}[theorem]{External input}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\C}{\mathbb C}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\prob}{\mathbb P}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\bra}[1]{\langle #1\rvert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\nrm}[1]{\lVert #1\rVert}
+\newcommand{\fnorm}[1]{\lVert #1\rVert_{\mathrm F}}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\id}{\mathrm{Id}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Stab}{\operatorname{Stab}}
+\newcommand{\fid}{\mathcal F}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\rate}{c_\star}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\oaisource}{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Arithmetic-tensor-geometry-December-11-2026/build/main.tex}
+\newcommand{\oailink}[2]{\href{\oaisource\#L#1}{#2}}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries\color{ink} An exponential lower bound on the approximate\\[4pt]
+stabilizer rank of \(T\)-state powers\par}
+\vspace{9pt}
+{\small 13 December 2026}
+\end{center}
+
+\begin{abstract}
+We prove that approximating \(n\) copies of the magic state \(\ket T\)
+to Euclidean error \(0\le\eps<1\) requires at least
+\((1-\eps^2)2^{561n/162500}\) stabilizer states, assuming the planar
+spectral and correlation theorems of OpenAI's \emph{Arithmetic tensor
+geometry}. More generally, every nonzero linear combination of \(r\)
+stabilizer states has squared fidelity at most \(r\,2^{-561n/162500}\)
+with \(\ket T^{\otimes n}\). We allow entangled stabilizer states
+and arbitrary complex coefficients.
+
+We extend Liu and Zhou's controlled-swap construction by encoding the
+controls with a binary linear code. The contraction of two copies
+produces exponentially many control differences. For each nonzero
+difference we count errors on the groups of qubits that it swaps.
+Up to a weight threshold, a single shared label determines how the
+errors act on the swapped pairs. Above the threshold, we bound the
+mean squared error by randomizing the two copies independently.
+One code suffices for both estimates.
+\end{abstract}
+
+\section{Introduction and main result}\label{sec:intro}
+
+An exact stabilizer decomposition of a quantum state may require many
+terms even if a nearby vector has a short decomposition. For classical
+simulation, the cost of approximating the state to a prescribed accuracy
+is often the relevant quantity. We study how this cost grows for tensor
+powers of the single-qubit magic state \(\ket T\).
+
+Write \(\omega=e^{i\pi/4}\) and set
+\[
+  \ket T=2^{-1/2}(\ket0+\omega\ket1),\qquad
+  \theta_n=\ket T^{\otimes n}.
+\]
+Let \(\Stab_n\) consist of the unit vectors obtained from
+\(\ket0^{\otimes n}\) by Clifford unitaries, up to phase.
+For \(v\in(\C^2)^{\otimes n}\) define
+\[
+ \chi(v)=\min\left\{r:\ v=\sum_{j=1}^r c_j s_j,\quad
+      c_j\in\C,\ s_j\in\Stab_n\right\},\qquad \chi(0)=0.
+\]
+The stabilizer states \(s_j\) may be entangled across all \(n\) qubits
+and need not be orthogonal. We allow arbitrary complex coefficients.
+We use the Euclidean definition of approximate stabilizer rank
+from~\cite[Definition 2.14]{SL}. We also write \(\fid_n(v)\) for the
+squared fidelity of \(v\) with \(\theta_n\). Thus
+\[
+ \chi_\eps(\theta_n)=\min_{\nrm{v-\theta_n}_2\le\eps}\chi(v),\qquad
+ \fid_n(v)=\frac{|\ip{\theta_n}{v}|^2}{\nrm v_2^2}\quad(v\ne0).
+\]
+The approximant need not be normalized. All logarithms are to base
+two unless written as \(\ln\). Terminating decimals denote exact rationals.
+
+\begin{theorem}\label{thm:main}
+Assume the planar spectral properties and the correlation inequality
+in External input~\ref{in:ATG}. For every integer \(n\ge1\) and every
+nonzero \(n\)-qubit vector \(v\),
+\begin{equation}\label{eq:main}
+  \fid_n(v)\le \chi(v)\,2^{-\rate n},
+  \qquad \rate=\frac{561}{162500}=0.003452307692\ldots .
+\end{equation}
+Consequently, for every \(0\le\eps<1\),
+\begin{equation}\label{eq:approx}
+ \chi_\eps(\theta_n)\ge (1-\eps^2)\,2^{\rate n}.
+\end{equation}
+\end{theorem}
+
+To deduce~\eqref{eq:approx} from~\eqref{eq:main}, take any
+\(v\) with \(\nrm{v-\theta_n}_2\le\eps<1\). Then \(v\ne0\), and
+orthogonal projection onto the complex line through \(v\) gives
+\(1-\fid_n(v)=\min_{a\in\C}\nrm{\theta_n-av}_2^2\le\eps^2\).
+The bound also holds if one requires \(v\) to be normalized.
+For each fixed \(0\le\eps<1\), it implies
+\(\chi_\eps(\theta_n)\ge 2^{0.00345n}\) for all sufficiently large \(n\).
+
+\paragraph{Related work.}
+Bravyi and Gosset~\cite{BG} give an approximation algorithm with
+exponent \(-\log\cos^2(\pi/8)=0.2284466968\ldots\) at fixed positive error.
+Sinha and Lovitz~\cite[Corollary 6.4]{SL} prove an
+\(\Omega_\eps(n^2/\log n)\) lower bound for powers of a single-qubit
+nonstabilizer state. For exact stabilizer rank, Liu and
+Zhou~\cite[Section 2]{LZ} obtain an exponential lower bound by
+combining OpenAI's planar tensor geometry~\cite{ETG} with the
+tripartite stabilizer normal form of Bravyi, Fattal and
+Gottesman~\cite{BFG}. We use Liu and Zhou's reflected triangles and
+controlled-swap contraction. To pass from high fidelity to arbitrary
+positive fidelity, we use the Clifford averaging idea of Kalra and
+Sinha~\cite[Section 5]{KS}.
+
+\paragraph{Why the contraction needs a correction.}
+Consider first what the construction does to two copies of the ideal
+input. From each copy we obtain an \(h\)-bit control register and
+groups of data pairs. We encode a control string \(a\) as \(aG\) over
+\(\F\), where \(G\) is a binary matrix. The permutation \(S_{aG}\)
+swaps the qubits of each data pair in group \(j\) when \((aG)_j=1\).
+For controls \(a\) and \(a+k\), the two permutations compose to
+\(S_{kG}\). As we derive in Section~\ref{sec:contraction}, the
+contraction for ideal inputs is
+\[
+ M_{\mathrm{ideal}}=\sum_{k\in\F^h} X^k\otimes S_{kG},
+ \qquad X^k\ket a=\ket{a+k}.
+\]
+The term \(k=0\) is the identity \(I\). Every other term is a unitary
+matrix of the same size, supported on a different set of control
+indices. Orthogonality in the Frobenius inner product gives
+\[
+ \nrm{M_{\mathrm{ideal}}-I}_{\mathrm F}^2
+   =(2^h-1)\nrm I_{\mathrm F}^2 .
+\]
+Thus the contraction can be far from \(I\) even before we introduce
+approximation error.
+
+\paragraph{Two estimates for the same correction.}
+The geometry in Section~\ref{sec:prices} assigns a logarithmic cost to
+tensors. Each control bit adds \(2\) to the cost of \(I\) and only
+\(2x\), with \(x=0.56\), to our upper bound on the cost of constructing
+the contraction from two stabilizer states. To make this gap linear in
+the input length, we need linearly many controls. We must then account
+for exponentially many nonzero differences \(k\).
+
+For the actual contraction \(M\), we seek a tensor \(R\) of low cost
+such that \(M-R\) is close to \(I\). For each \(k\ne0\) we include
+in \(R\) the terms with few errors on the groups swapped by \(S_{kG}\).
+One label shared between two sites suffices to describe the action of
+these errors on the swapped data (Section~\ref{sec:routing}).
+For the terms left in \(M-R\), we bound the mean squared distance
+to \(I\) (Section~\ref{sec:tails}). We choose the threshold as a
+function of the fraction of groups swapped. Section~\ref{sec:code}
+finds one code for which both estimates hold after summing over \(k\).
+The correlation theorem of~\cite{ATG} then forces a large rank at high
+fidelity. Clifford averaging and tensor powers give~\eqref{eq:main}
+for every length and fidelity.
+
+\section{Spectral input and the four output sites}\label{sec:prices}
+
+We compare the cost of constructing \(M\) from two short stabilizer
+decompositions with the cost forced by the correlation of \(M-R\)
+with \(I\). We first state the external results that make these two
+estimates comparable.
+
+\subsection{What we use from arithmetic tensor geometry}
+A tensor on a finite set \(S\subset\R^2\) has a complex vector space
+at each site. We take the tensor product of all factors at the same
+site. A \emph{restriction} applies one linear map at each site, with
+no isometry requirement. For nonempty \(U\subseteq S\), let
+\(\Delta(U)\) be half the perimeter of its convex hull. For a segment
+this is its length, and for a singleton it is zero. A shared label
+of size \(d\) on \(U\) is the unnormalized diagonal tensor
+\[
+   D_U(d)=\sum_{j=1}^d\bigotimes_{u\in U} e_j ,
+\]
+with one-dimensional factors elsewhere. A label on two sites is a
+\emph{wire}. A binary wire is an unnormalized EPR pair.
+
+\begin{inputthm}[OpenAI, complex planar case]\label{in:ATG}
+We use the following statements from~\cite{ATG}.
+\begin{enumerate}
+\item There is a nonempty family of compatible ordinary spectral
+systems on the whole Euclidean plane. For each such system \(H\) and
+each finite \(S\) of positive diameter, write
+\(\Phi_{H,S}(V)=2^{H(V)/\Delta(S)}\), with \(H(0)=-\infty\).
+This is a spectral point. It takes value one on nonzero simple tensors,
+is multiplicative under tensor product, is additive under direct sum
+with disjoint blocks at every site, and cannot increase under
+restriction. Adding or removing trivial factors preserves the
+\emph{spectral cost} \(H(V)\). Every system satisfies
+\begin{equation}\label{eq:label}
+ H(D_U(d))=\Delta(U)\log d .
+\end{equation}
+\item Suppose \(I=\bigotimes_\nu D_{U_\nu}(d_\nu)\), with
+\(|U_\nu|\ge2\) and \(d_\nu\ge2\), where supports may repeat.
+Set \(w(I)=\sum_\nu\Delta(U_\nu)\log d_\nu\). For any complex tensor
+\(V\) of the same format as \(I\) with
+\(\gamma=|\ip V I_{\mathrm F}|/(\fnorm V\fnorm I)>0\), one has
+\begin{equation}\label{eq:ATG}
+  \sup_H H(V)\ \ge\ w(I)-\Delta(S)\log(\gamma^{-2}).
+\end{equation}
+\end{enumerate}
+\end{inputthm}
+
+\paragraph{Sources of the two statements.}
+Part~1 uses the spectral assertion of
+\oailink{234-L255}{Theorem 1.1} and the flat diagonal law of
+\oailink{819-L826}{Theorem 4.2} in~\cite{ATG}.
+For Part~2, the case \(d=2\) of \oailink{1279-L1281}{Theorem 5.8}
+provides a modular spectral \(2\)-flat. This is the hypothesis needed
+to apply \oailink{2381-L2418}{Theorem 8.3} over \(F=\C\).
+Its correlation inequality~\eqref{eq:ATG} allows arbitrary complex
+entries, so we need no dyadic restriction on \(V\). We take these
+results as assumptions throughout.
+
+The supremum in~\eqref{eq:ATG} runs over all ordinary systems on the
+whole plane. Since the lower bound concerns this supremum, we cannot
+choose a system in advance. We therefore bound \(M\) and \(R\) from
+above uniformly over the same family.
+
+\paragraph{Adding tensors and contracting wires.}
+The logarithmic cost \(H\) adds under tensor products. For ordinary
+sums we first work with \(\Phi_{H,S}\). At each site the map that adds
+the components of a direct sum restricts \(\bigoplus_j V_j\) to
+\(\sum_j V_j\). Monotonicity and additivity on direct sums give
+\begin{equation}\label{eq:subadd}
+ \Phi_{H,S}\Big(\sum_j V_j\Big)\le\sum_j\Phi_{H,S}(V_j).
+\end{equation}
+For \(r\) summands, bounding the right side by \(r\) times its largest
+term and taking logarithms yields
+\[
+ H\Big(\sum_{j=1}^r V_j\Big)
+ \le \max_{1\le j\le r} H(V_j)+\Delta(S)\log r .
+\]
+A nonzero scalar factor leaves \(H\) unchanged because multiplication
+by that scalar is reversible at one site.
+
+A wire of dimension \(d\) and length \(b\) costs \(b\log d\)
+by~\eqref{eq:label}. To bound the cost of a network, take the tensor
+product of its wires, apply linear functionals at the auxiliary sites
+and remove the resulting one-dimensional factors. The sum of the wire
+costs bounds \(H\) from above. Compatibility lets us do this separately
+for each summand, even if the auxiliary sites differ
+\cite[Section 3]{ATG}. The factor \(\Delta(S)\) in the sum bound
+therefore depends on the output sites at the time of addition. It will
+be \(1+x\) on each source triangle and \(W\) at the four output sites.
+
+\subsection{The rank cost of two reflected triangles}\label{sec:triangles}
+Fix
+\[
+ x=0.56,\qquad y=\sqrt{1-x^2},\qquad
+ A=(x,y),\quad B=(-x,y),\quad A'=-A,\quad B'=-B,\quad C=(0,0).
+\]
+The triangle \(ABC\) and its reflection \(A'B'C\) have side lengths
+\(2x,1,1\) and half-perimeter \(1+x\). Let \(S=\{A,B,A',B'\}\).
+Then \(\Delta(S)=W=2(x+y)\).
+For integers \(q,h\ge1\), identify matrices from \(A'B'\) to \(AB\)
+with tensors on \(S\) using the standard bases. The identity matrix
+\[
+ I=D_{\{A,A'\}}(2^{q+h})\otimes D_{\{B,B'\}}(2^q)
+\]
+has \(q+h\) binary wires of length two on \(AA'\) and \(q\) on \(BB'\).
+Consequently,
+\begin{equation}\label{eq:I}
+ w(I)=4q+2h,\qquad \fnorm I^2=2^{2q+h}.
+\end{equation}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+    x=19.5mm,y=19.5mm,line cap=round,line join=round,
+    font=\small,text=ink,
+    terminal/.style={inner sep=0pt,outer sep=3.5pt},
+    heading/.style={font=\small\sffamily,anchor=base,inner sep=0pt},
+    measure/.style={font=\footnotesize,inner sep=2pt,text=blue!75!ink},
+    bundle/.style={line width=.85pt,double=white,double distance=.8pt},
+    direct/.style={draw=teal,line width=.9pt,dash pattern=on 2.5pt off 2pt},
+    relay/.style={draw=warm,line width=1.05pt}
+  ]
+    \def\swapVertices{%
+      \coordinate (A)  at ( .56, .8284926071);
+      \coordinate (B)  at (-.56, .8284926071);
+      \coordinate (Ap) at (-.56,-.8284926071);
+      \coordinate (Bp) at ( .56,-.8284926071);
+      \coordinate (C)  at (0,0);
+    }
+    \def\swapTerminals{%
+      \foreach \v in {A,B,Ap,Bp} \fill[ink] (\v) circle[radius=1.75pt];
+      \node[terminal,right] at (A)  {\(A\)};
+      \node[terminal,left]  at (B)  {\(B\)};
+      \node[terminal,left]  at (Ap) {\(A'\)};
+      \node[terminal,right] at (Bp) {\(B'\)};
+    }
+    \begin{scope}[xshift=-49mm]
+      \swapVertices
+      \draw[blue,fill=blue!6,line width=1pt] (C) -- (A) -- (B) -- cycle;
+      \draw[blue,fill=blue!6,line width=1pt] (C) -- (Ap) -- (Bp) -- cycle;
+      \path (B) -- node[measure,above] {\(2x\)} (A)
+            (Ap) -- node[measure,below] {\(2x\)} (Bp);
+      \foreach \v in {B,Ap} \path (C) -- node[measure,left=1pt] {\(1\)} (\v);
+      \foreach \v in {A,Bp} \path (C) -- node[measure,right=1pt] {\(1\)} (\v);
+      \fill[ink] (C) circle[radius=1.75pt];
+      \node[terminal,right] at (C) {\(C\)};
+      \swapTerminals
+      \node[heading] at (0,-1.24) {\textbf{(a)}\enspace Source triangles};
+    \end{scope}
+    \begin{scope}
+      \swapVertices
+      \draw[teal,bundle] (B) -- (Bp);
+      \draw[white,line width=5.5pt] (Ap) -- (A);
+      \draw[blue,bundle] (Ap) -- (A);
+      \path (C) -- node[left=2pt,text=teal!80!ink] {\(q\)} (B)
+            (C) -- node[right=2pt,text=blue!80!ink] {\(q+h\)} (A);
+      \swapTerminals
+      \node[heading] at (0,-1.24) {\textbf{(b)}\enspace Target \(I\)};
+    \end{scope}
+    \begin{scope}[xshift=49mm]
+      \swapVertices
+      \coordinate (Dp) at ( .36,0);
+      \coordinate (Dm) at (-.36,0);
+      \foreach \v in {A,B,Ap,Bp} \draw[direct] (C) -- (\v);
+      \draw[relay] (A) -- (Dp) -- (Bp) (B) -- (Dm) -- (Ap);
+      \foreach \v in {Dp,Dm} {
+        \draw[relay,->,shorten >=2.3pt] (C) -- (\v);
+        \fill[warm!85!ink] (\v) circle[radius=1.75pt];
+      }
+      \fill[ink] (C) circle[radius=1.75pt];
+      \node at (0,.235) {\(C\)};
+      \node[terminal,right] at (Dp) {\(D_+\)};
+      \node[terminal,left]  at (Dm) {\(D_-\)};
+      \swapTerminals
+      \node[heading] at (0,-1.24) {\textbf{(c)}\enspace Correction network};
+    \end{scope}
+  \end{tikzpicture}
+  \caption{Geometry of the construction. Both source triangles have side lengths
+    \(2x,1,1\). In \(I\), the \(q+h\) wires along \(AA'\) cross the \(q\) wires
+    along \(BB'\) without a joint. In~(c), the dashed segments carry unswapped
+    data and controls from \(C\) to the endpoints. The two horizontal wires
+    carry the same error label to \(D_+\) and \(D_-\), which serve the swapped
+    pairs \(A,B'\) and \(B,A'\), respectively (Section~\ref{sec:routing}).}
+  \label{fig:geometry}
+\end{figure}
+
+The two inputs will first undergo stabilizer operations. To see why
+these preserve the upper bound on rank, consider a Pauli measurement
+with a specified outcome on a pure stabilizer state. A Pauli that
+commutes with every stabilizer generator preserves their one-dimensional
+common eigenspace, so the outcome is deterministic. Otherwise choose
+one anticommuting generator, multiply each of the other anticommuting
+generators by it, and replace it by the measured Pauli with the chosen
+sign. The resulting independent commuting generators fix the projected
+vector. In either case the output is zero or proportional to a pure
+stabilizer state. For a stabilizer bra, first map it to a
+computational basis bra by a Clifford, then measure each of its qubits
+and remove the resulting fixed factors. Adding stabilizer ancillas
+and applying Cliffords also preserve the class. These operations with
+specified outcomes thus send a rank-\(r\) vector to a sum of at most
+\(r\) stabilizer terms.
+
+\begin{lemma}[Cost of the two inputs]\label{lem:source}
+Apply the stabilizer operations above to each of two inputs of
+stabilizer rank at most \(r\). Suppose that the first output has
+\((q+h,q,2q)\) qubits at \(A,B,C\), respectively, and the second
+has the same counts at \(A',B',C\). Now allow arbitrary local linear
+maps at these sites. Write the resulting vectors as matrices \(V,V'\)
+with columns indexed by a common basis at \(C\). For every system \(H\),
+the contraction \(M=V(V')^\dagger\) satisfies
+\begin{equation}\label{eq:source}
+ H(M)\le 4q+2xh+2(1+x)\log r .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+By the tripartite stabilizer normal form~\cite[Section VI, Theorem 5]{BFG},
+after splitting off local pure factors, a pure stabilizer state is
+locally Clifford equivalent to a product of EPR pairs and three-party
+GHZ states. To check the full-local-rank hypothesis, any nontrivial
+stabilizer supported on one party can be mapped within that party to
+\(Z\) on one qubit, with the sign adjusted. That qubit splits off.
+Iterate until no such stabilizer remains. Taking partial traces in the
+stabilizer projector \(2^{-n}\sum_{P\in\mathcal S}P\), for a stabilizer
+group \(\mathcal S\) on \(n\) qubits, now gives maximally mixed one-party
+marginals. If a party becomes empty, Schmidt decomposition gives
+a restriction of a single wire of dimension at most \(2^{\min(n_1,n_2)}\)
+between the remaining parties with \(n_1,n_2\) qubits.
+
+Charge each qubit at \(A,B\) weight \(x\) and each at \(C\) weight \(1-x\).
+An EPR pair costs the sum of its endpoint weights, \(2x\) or \(1\).
+A GHZ state costs \(1+x=x+x+(1-x)\) by~\eqref{eq:label}. Local pure
+factors cost zero. Each term therefore costs at most
+\[
+ x(q+h)+xq+(1-x)2q=2q+xh.
+\]
+Applying~\eqref{eq:subadd} to at most \(r\) terms on the triangle
+costs at most another \((1+x)\log r\). The final local maps cannot
+increase this bound. For the second triangle we need
+\(\overline{V'}\). Complex conjugation preserves the stabilizer class
+and conjugates each local map, so the same argument on the reflected
+triangle gives the same bound. This applies even if \(H\) itself has
+no reflection or conjugation symmetry.
+
+Insert trivial factors so that both tensors have the same set of
+sites. Take their tensor product and apply
+\(\ket i\ket j\mapsto\mathbf1_{i=j}\) at \(C\). This contraction gives
+\(M\) and costs at most the sum of the two bounds.
+\end{proof}
+
+For \(r=1\), the upper bound in~\eqref{eq:source} falls short of
+\(w(I)\) by \(2(1-x)h\). We can use this gap even when \(M\) is far
+from \(I\), provided that a correction \(R\) meets two conditions.
+Its removal must leave a small Frobenius error, and \(R\) itself
+must have small spectral value relative to \(I\).
+
+\begin{lemma}[Comparison at the output]\label{lem:comparison}
+Suppose \(M\) satisfies~\eqref{eq:source} and a tensor \(R\) on \(S\)
+satisfies
+\begin{equation}\label{eq:goal}
+ \fnorm{M-R-I}\le\tfrac12\fnorm I,\qquad
+ \sup_H \frac{\Phi_{H,S}(R)}{\Phi_{H,S}(I)}\le\tfrac14 .
+\end{equation}
+Then
+\begin{equation}\label{eq:rank}
+ \log r\ge\frac{1-x}{1+x}h-\frac{W}{2(1+x)}
+          =\frac{11}{39}h-\frac{W}{2(1+x)}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Set \(V=M-R\). By~\eqref{eq:goal}, \(V\ne0\) and the distance from
+\(I\) to \(\C V\) is at most \(\fnorm I/2\). This distance is
+\(\fnorm I\sqrt{1-\gamma^2}\), so \(\gamma^2\ge3/4\).
+Since \(H(I)=w(I)\) for every \(H\), dividing~\eqref{eq:ATG} by
+\(W\) and exponentiating gives the first inequality below. Applying
+\eqref{eq:subadd} to \(M+(-R)\) and using~\eqref{eq:goal} gives
+the second.
+\[
+ \frac34\le \sup_H\frac{\Phi_{H,S}(M-R)}{\Phi_{H,S}(I)}
+ \le \sup_H\frac{\Phi_{H,S}(M)}{\Phi_{H,S}(I)}+\frac14 .
+\]
+It follows that the supremum of the ratio for \(M\) is at least
+\(1/2\), whether or not any system attains it. By~\eqref{eq:source}
+and~\eqref{eq:I} this requires
+\(4q+2xh+2(1+x)\log r\ge4q+2h-W\). Solving for \(\log r\)
+gives~\eqref{eq:rank}.
+\end{proof}
+
+\section{A stabilizer construction with many controls}\label{sec:construction}
+
+We construct one of the matrices in Lemma~\ref{lem:source}. Each
+column will be indexed by a product of Bell states. In a given row
+block, a binary control string determines which pairs of qubits in
+that product are swapped. The phases of \(\theta_N\) will supply the
+controlled swaps.
+
+Let \(m\) run through positive multiples of \(3800\) and put
+\begin{equation}\label{eq:parameters}
+ N=\tfrac32 m,\quad L=m/19,\quad q=9L,\quad
+ \rho=0.01836,\quad h=\lfloor\rho m\rfloor .
+\end{equation}
+Of the \(N\) input qubits, we retain \(m\) and project the others
+onto stabilizer bras. Each of the \(L\) groups of nineteen retained
+qubits will encode nine data pairs. The groups share \(h\) control
+bits. All block and measurement counts are integral.
+
+We use binary row vectors, the usual dot product over \(\F\), and
+Hamming weight \(\wt(\cdot)\). Write \(X,Y,Z\) for the Pauli
+matrices and \(Z^e=\bigotimes_i Z^{e_i}\).
+Since \(\ip{T}{ZT}=0\), the vectors \(Z^e\theta_N\), \(e\in\F^N\),
+form an orthonormal basis. We first treat inputs of the form
+\begin{equation}\label{eq:good}
+ \psi=\sum_{e\in\F^N}\alpha_e Z^e\theta_N,\qquad
+ \alpha_0=1,\qquad\sum_{e\ne0}|\alpha_e|^2\le0.01,\qquad \chi(\psi)=r.
+\end{equation}
+The \(\alpha_e\) are coordinates in this basis, independent of the
+choice of a stabilizer decomposition of \(\psi\). We call \(e\) an
+\emph{error word}. No distribution on error words is assumed.
+Section~\ref{sec:code} removes the high-fidelity assumption in
+\eqref{eq:good} by averaging Clifford images of the input.
+
+\subsection{Random signs and projections}\label{sec:projections}
+Two distinct error words can agree on all retained positions. To keep
+their contributions orthogonal in the second moment, we attach a
+random sign to each word before projecting out any qubits.
+Let \(J=(X+Y)/\sqrt2\). Conjugation by \(J\) interchanges \(X,Y\) and
+negates \(Z\), so \(J\) is Clifford. Its matrix has off-diagonal
+entries \(\overline\omega,\omega\), in that order. Thus
+\(J\ket T=\ket T\) and \(JZ\ket T=-Z\ket T\).
+Choose \(b\) uniformly in \(\F^N\) and apply \(J^b\), using the same
+tensor-product convention as for \(Z^e\). The resulting sign on the
+original word \(e\) is \((-1)^{b\cdot e}\).
+
+Choose a uniform permutation \(\pi\) of the \(N\) positions independently of \(b\).
+Keep the first \(m\) permuted positions, denoting the restricted word
+by \(e_*\). Partition the next \(0.49m\) positions into \(0.245m\) pairs
+and project each pair onto
+\(\ket\beta=(\ket{00}+i\ket{11})/\sqrt2\). Project each of the last
+\(0.01m\) positions onto \(\ket+=(\ket0+\ket1)/\sqrt2\).
+Both bras are stabilizer bras.
+Divide each contraction by its nonzero overlap with the ideal input.
+For error bits \(r_1,r_2\in\{0,1\}\), the ratios are
+\begin{align}
+ \frac{\bra\beta(Z^{r_1}\ket T\otimes Z^{r_2}\ket T)}
+      {\bra\beta(\ket T\otimes\ket T)}
+   &=\frac{1+(-1)^{r_1+r_2}}{2},\label{eq:pair}\\
+ \frac{\bra+ Z^{r_1}\ket T}{\bra+\ket T}
+   &=\frac{1+(-1)^{r_1}\omega}{1+\omega}.
+ \label{eq:single}
+\end{align}
+For the first equality use \(-i\omega^2=1\). The squared modulus
+for a single erroneous bit in~\eqref{eq:single} is
+\(u=|1-\omega|^2/|1+\omega|^2=3-2\sqrt2<0.172\).
+Let \(\eta_e\) be the product of the ratios on the discarded positions.
+We have \(|\eta_e|\le1\), \(\eta_0=1\), and the surviving vector is
+\begin{equation}\label{eq:survive}
+ \sum_e \alpha_e(-1)^{b\cdot e}\eta_e Z^{e_*}\theta_m .
+\end{equation}
+We divide only by overlaps with the ideal input, so no success
+probability depending on \(\psi\) enters~\eqref{eq:survive}.
+For a given code, expectations are over the signs and permutations
+unless indicated otherwise. We keep the original index \(e\) because
+distinct words can have the same restriction \(e_*\).
+
+\subsection{Encoding nine swaps in nineteen qubits}\label{sec:encoding}
+Let \(G\in\F^{h\times L}\) have full row rank. Section~\ref{sec:code}
+will choose \(G\). A control \(a\in\F^h\) specifies a codeword \(c=aG\).
+Divide the \(q\) data pairs into \(L\) groups of nine and let \(S_c\)
+swap the two qubits in every pair in group \(j\) whenever \(c_j=1\).
+
+To see which phase we need to realize, use the Bell basis
+\[
+ \ket{B_\xi}=\bigotimes_{i=1}^q\ket{B_{s_i,t_i}},\qquad
+ \ket{B_{s,t}}=(\id\otimes X^s Z^t)\frac{\ket{00}+\ket{11}}{\sqrt2}.
+\]
+Here \(\xi=(s_i,t_i)_{i=1}^q\) and \(\xi_j\) denotes the eighteen
+label bits in group \(j\). Only \(\ket{B_{1,1}}\) is antisymmetric,
+so a single swap has eigenvalue \((-1)^{st}\) on \(\ket{B_{s,t}}\).
+Consequently,
+\[
+ S_c\ket{B_\xi}=(-1)^{\sum_j c_j Q_j(\xi_j)}\ket{B_\xi},
+ \qquad Q_j(\xi_j)=\sum_{i\text{ in }j}s_it_i\quad\text{in }\F.
+\]
+The computational basis amplitude of \(\theta_m\) at \(w\) has phase
+\(\omega^{\wt(w)}\). We encode the eighteen label bits of each group
+as an even-weight word of length nineteen. Complementing that word
+when \(c_j=1\) changes its parity and produces the required swap sign,
+up to phases that we can remove locally and a quadratic sign that we
+can implement by Clifford gates.
+
+\begin{lemma}\label{lem:encoding}
+Let \(E\subset\F^{19}\) be the even-weight subspace. There is a linear
+isomorphism \(D:\F^{18}\to E\) and a linear form \(\ell\) such that,
+for \(w_j=D(\xi_j)+c_j\one_{19}\),
+\begin{equation}\label{eq:phase}
+ \omega^{\wt(w_j)}(-1)^{c_j\ell(\xi_j)}
+ =\omega^{\wt(D(\xi_j))}\omega^{19c_j}(-1)^{c_jQ_j(\xi_j)} .
+\end{equation}
+The joint map \((a,\xi)\mapsto w(a,\xi)=(w_1,\ldots,w_L)\)
+is linear and injective.
+\end{lemma}
+
+\begin{proof}
+The dot product is alternating on \(E\). It is nondegenerate there,
+since \(E^\perp=\langle\one_{19}\rangle\) and \(\one_{19}\notin E\).
+The function \(Q_E(v)=\wt(v)/2\bmod 2\) on \(E\) satisfies
+\[
+ Q_E(v+w)+Q_E(v)+Q_E(w)=v\cdot w,
+\]
+by counting twice the positions on which both bits are one.
+We want \(Q_E\circ D\) to differ from \(Q_j\) by a linear form. It
+suffices to match their polar forms, so we choose a symplectic basis
+of \(E\) pairing each \(s_i\) with \(t_i\).
+Explicitly, for \(i=1,\ldots,9\), put
+\(d_i=e_{19}+\sum_{k=1}^{2i-2}e_k\), where \(e_k\) are standard basis
+vectors. The vectors \(d_i+e_{2i-1},d_i+e_{2i}\) are even, have mutual
+dot product one, and are orthogonal to the other pairs since the
+intersection of supports then has even size. Their Gram matrix is
+nonsingular. Send the nine standard coordinate pairs to these pairs
+to obtain \(D\). The polar forms of \(Q_E\circ D\) and \(Q_j\) agree.
+It follows that \(Q_E\circ D+Q_j\) vanishes at zero and is additive.
+It is therefore a linear form \(\ell\), the same for every group.
+
+When \(c_j=0\), \eqref{eq:phase} is immediate. When \(c_j=1\),
+the complement has weight \(19-\wt(D(\xi_j))\). As \(\wt(D(\xi_j))\)
+is even,
+\[
+ \omega^{-2\wt(D(\xi_j))}
+ =(-1)^{\wt(D(\xi_j))/2}
+ =(-1)^{Q_j(\xi_j)+\ell(\xi_j)}.
+\]
+This proves the identity. Finally the parity of \(w_j\) is \(c_j\).
+All parities together determine \(a\) by full row rank of \(G\).
+Subtracting the constant words \(c_j\one_{19}\) then recovers every
+\(\xi_j\) through \(D^{-1}\).
+\end{proof}
+
+We implement the amplitude restriction
+\(\sum_w t_w\ket w\mapsto\sum_{a,\xi}t_{w(a,\xi)}\ket{a,\xi}\)
+by extending the images of a basis under the injection to a basis of
+\(\F^m\). The inverse basis change is a reversible binary linear circuit,
+hence Clifford. Postselect the remaining \(m-h-2q=L-h\) coordinates
+on zero. The signs \((-1)^{\sum_j c_j\ell(\xi_j)}\) are quadratic in
+the input bits and can be implemented with controlled-\(Z\) and \(Z\)
+gates.
+
+Keep \(a\) at \(A\) and \(\xi\) at \(C\). Prepare \(\ket{B_\xi}\)
+coherently on fresh qubits at \(A,B\). Starting with EPR pairs,
+apply a controlled \(Z\) from each \(t_i\) and then a controlled
+\(X\) from each \(s_i\) to the second qubit of the corresponding pair.
+This Clifford circuit leaves \(q+h\) qubits at \(A\), \(q\) at \(B\)
+and \(2q\) at \(C\), exactly the counts in Lemma~\ref{lem:source}.
+
+Two phases on the right of~\eqref{eq:phase} remain to be removed.
+Their products over the groups are
+\(\omega^{\sum_j\wt(D(\xi_j))}\) and \(\omega^{19\wt(aG)}\).
+The first depends only on \(\xi\) at \(C\), the second only on \(a\)
+at \(A\). We apply their inverses as the final local maps allowed by
+Lemma~\ref{lem:source}. These maps need not be Clifford.
+
+\subsection{The matrix of a single copy}\label{sec:single}
+For the ideal input, the sign left by~\eqref{eq:phase} acts on
+\(\ket{B_\xi}\) as \(S_{aG}\). An error word \(e\) contributes the
+additional sign \((-1)^{e_*\cdot w(a,\xi)}\) from~\eqref{eq:survive}.
+We separate its dependence on the controls and the Bell labels.
+Write \(e_{*,j}\) for the nineteen retained error bits in group \(j\).
+By linearity there are unique \(\sigma_e\in\F^h\) and
+\(\tau_e\in\F^{2q}\) such that
+\begin{equation}\label{eq:characters}
+ e_*\cdot w(a,\xi)
+ =\sum_j\big[e_{*,j}\cdot D(\xi_j)+
+ (e_{*,j}\cdot\one_{19})(aG)_j\big]
+ =\sigma_e\cdot a+\tau_e\cdot\xi .
+\end{equation}
+In particular the group-\(j\) part of \(\tau_e\) depends only on
+\(e_{*,j}\) and depends linearly on it. Define \(P_e\) by
+\(P_e\ket{B_\xi}=(-1)^{\tau_e\cdot\xi}\ket{B_\xi}\).
+On a single pair, \(Z\otimes Z\) reads the character \((-1)^s\)
+and \(X\otimes X\) reads \((-1)^t\). Hence \(P_e\) is a product of
+one-qubit Pauli operators up to an overall sign, and is Hermitian.
+It commutes with all \(S_c\) and all other such character operators.
+
+The factor \(2^{m/2}\) cancels the common amplitude magnitude of
+\(\theta_m\). In the resulting matrix \(V\), the column indexed by
+\(\xi\) and the row block indexed by \(a\) give the data vector
+\begin{equation}\label{eq:V}
+ V_{a,\xi}=\sum_e\alpha_e(-1)^{b\cdot e}\eta_e
+   (-1)^{\sigma_e\cdot a}P_e S_{aG}\ket{B_\xi}.
+\end{equation}
+All rescalings of the input are common to the entire vector. In
+particular, the factors \(\eta_e\) from the projections remain in
+the sum and will enter the error estimate.
+
+\section{Contraction and the cost of the correction}\label{sec:contraction}
+
+\subsection{Grouping the contraction by control difference}
+Construct \(V'\) from the same \(\psi\) and \(G\), using an independent
+sign vector \(b'\) and permutation \(\pi'\). In this copy \(f_*\)
+denotes the restriction of \(\pi'f\) to the retained positions.
+Primes on \(\eta'_f,\sigma'_f,\tau'_f,P'_f\) indicate the use of
+\(\pi'\). Thus the two copies share a code and a Bell basis, while
+the random choices in one copy are independent of those in the other.
+In the product \(M=V(V')^\dagger\), write the two control indices
+as \(a,a+k\). Since \(\sum_\xi\ket{B_\xi}\bra{B_\xi}=\id\), the
+data operator for a pair \(e,f\) in this block equals
+\[
+ P_e S_{aG}\Big(\sum_\xi\ket{B_\xi}\bra{B_\xi}\Big)
+ S_{(a+k)G}^\dagger(P'_f)^\dagger
+ =P_eP'_f S_{kG}.
+\]
+Here \(S_cS_{c'}=S_{c+c'}\), and the swaps commute with the
+operators \(P_e,P'_f\) because all three are diagonal in the Bell
+basis. Collecting the control phases and then the scalar coefficients
+in~\eqref{eq:V} gives, for \(k\in\F^h\),
+\begin{align}
+ U_{k,e,f}
+ &=\left(\sum_{a\in\F^h}(-1)^{\sigma_e\cdot a+
+        \sigma'_f\cdot(a+k)}\ket a\bra{a+k}\right)
+        \otimes P_eP'_f S_{kG},\label{eq:U}\\
+ M_k&=\sum_{e,f\in\F^N}
+    \alpha_e\overline{\alpha_f}\,(-1)^{b\cdot e+b'\cdot f}
+    \eta_e\overline{\eta'_f}\,U_{k,e,f},\qquad M=\sum_k M_k .
+ \label{eq:M}
+\end{align}
+The control factor of \(U_{k,e,f}\) is a signed permutation matrix
+and the data factor is unitary. Thus
+\(\fnorm{U_{k,e,f}}^2=2^{2q+h}=\fnorm I^2\).
+When \(e=f=0\), we recover \(U_{k,0,0}=X^k\otimes S_{kG}\) from
+Section~\ref{sec:intro}. In particular, \(U_{0,0,0}=I\).
+
+There are two sources of orthogonality. Different \(k\)'s have
+disjoint support on the control indices. For a given \(k\), averaging
+over the signs separates different pairs of error words.
+
+\begin{lemma}[Second moment]\label{lem:orth}
+Fix \(G,\pi,\pi'\). Let \(\mathcal A\) be a set of triples \((k,e,f)\)
+determined by these data, and let \(M_{\mathcal A}\) denote the
+corresponding sum in~\eqref{eq:M}. Then
+\begin{equation}\label{eq:moment}
+ \E_{b,b'}\frac{\fnorm{M_{\mathcal A}}^2}{\fnorm I^2}
+ =\sum_{(k,e,f)\in\mathcal A}
+ |\alpha_e|^2|\alpha_f|^2|\eta_e|^2|\eta'_f|^2 .
+\end{equation}
+If \(\mathcal A\) is random and conditionally independent of \(b,b'\)
+given \(G,\pi,\pi'\), the identity holds conditional on \(\mathcal A\)
+as well.
+\end{lemma}
+
+\begin{proof}
+In the squared Frobenius norm, different control differences are
+orthogonal by support. For each fixed \(k\), the sign in the cross
+term between \((e,f)\) and \((\widetilde e,\widetilde f)\) has mean
+\[
+ \E_{b,b'}(-1)^{b\cdot(e+\widetilde e)+b'\cdot(f+\widetilde f)}
+ =\one_{e=\widetilde e}\one_{f=\widetilde f}.
+\]
+The surviving terms have equal squared norm \(\fnorm I^2\) before
+multiplication by their coefficients. Applying signs before discarding
+positions enforces equality of the original \(N\)-bit words.
+\end{proof}
+
+In \(M_0\) the triple \((0,0,0)\) contributes \(I\) with coefficient
+one. Applying Lemma~\ref{lem:orth} to the remaining triples with \(k=0\)
+and using \(|\eta_e|,|\eta'_f|\le1\) gives
+\begin{equation}\label{eq:zero}
+ \E\frac{\fnorm{M_0-I}^2}{\fnorm I^2}
+ \le\left(\sum_e|\alpha_e|^2\right)^2-1\le 0.0201 .
+\end{equation}
+The zero difference therefore needs no correction. For \(k\ne0\),
+even the ideal term \(U_{k,0,0}\) has Frobenius norm \(\fnorm I\).
+We will subtract that term together with a family of nearby terms
+whose combined spectral cost we can control.
+
+\subsection{A network for the low-weight terms}\label{sec:routing}
+Fix \(k\ne0\) and let \(p=\wt(kG)/L\in(0,1]\). The support of
+\(kG\) specifies the swapped groups. They contain exactly \(pq\)
+data pairs and correspond to a set \(\mathcal J_k\) of \(pm\) positions
+in the retained word. Set
+\[
+ Y_e=\wt(e_*|_{\mathcal J_k}),\qquad
+ Y'_f=\wt(f_*|_{\mathcal J_k}).
+\]
+For a real threshold \(s\ge0\), let \(R_k\) be the part of \(M_k\)
+with \(Y_e+Y'_f\le s\). This defines a sum of terms in a matrix
+expansion, so no measurement of \(e\) or \(f\) is required.
+Our correction will be \(R=\sum_{k\ne0}R_k\), with \(s\) allowed to
+depend on \(p\).
+
+The network in Figure~\ref{fig:geometry}(c) shortens the wires for
+the \(pq\) swapped pairs. Two extra wires carry the same error label.
+The next lemma bounds the saving from shorter wires after allowing
+for the number of possible labels. In the resulting upper bound,
+increasing \(s\) by one raises the exponent by \(B_0\).
+Put \(z=0.36\) and define
+\begin{equation}\label{eq:AB}
+ \delta=4(1-\sqrt{1-2xz+z^2}),\quad
+ A_0=\frac{9\delta/19-2z\log(26/25)}{W},\quad
+ B_0=\frac{2z\log25}{W}.
+\end{equation}
+We verify \(A_0>0.0861\) and \(0<B_0<1.205\) in
+Section~\ref{sec:certificate}.
+
+\begin{lemma}\label{lem:low}
+For every choice of the signs and permutations and every compatible
+system \(H\),
+\begin{equation}\label{eq:low}
+ \frac{\Phi_{H,S}(R_k)}{\Phi_{H,S}(I)}
+ \le 2^{-A_0pm+B_0s}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The test \(Y_e+Y'_f\le s\) uses both words separately. Once we have
+selected the terms, the action of \(P_eP'_f\) on the swapped pairs
+depends only on a single word. Indeed, by~\eqref{eq:characters} its
+eigenvalue on the Bell states of these pairs is
+\[
+ (-1)^{\sum_{j:\,(kG)_j=1}(e_{*,j}+f_{*,j})\cdot D(\xi_j)}.
+\]
+Thus it suffices to send the label
+\(\lambda=(e_*+f_*)|_{\mathcal J_k}\) to both sites that handle the
+swapped data. Since \(\wt(\lambda)\le Y_e+Y'_f\le s\), we may take
+the label set \(\Lambda\) to consist of all \(pm\)-bit words of weight
+at most \(s\). Each index \(i\le s\) satisfies \(25^{s-i}\ge1\), so
+the number \(D_p=|\Lambda|\) of possible labels obeys
+\begin{equation}\label{eq:labelcount}
+ D_p=\sum_{i=0}^{\min(pm,\lfloor s\rfloor)}\binom{pm}i
+ \le 25^s\sum_{i=0}^{pm}\binom{pm}i25^{-i}
+ =25^s(26/25)^{pm}.
+\end{equation}
+Every term in the restricted sum with the same \(\lambda\) has the
+same operator on the swapped data. More explicitly, permute the local
+tensor factors to put the swapped positions last. On those positions
+write the Pauli product as \(U_\lambda^A\otimes U_\lambda^B\),
+absorbing any scalar into the remaining coefficient. The swap of
+two \(pq\)-qubit registers has matrix entries
+\(\one_{i=j'}\one_{j=i'}\), with \(i,j\) the output indices and
+\(i',j'\) the input indices. Thus
+\begin{equation}\label{eq:blockfactor}
+ (R_k)_{\nu,i,j,i',j'}=
+ \sum_{\lambda\in\Lambda}
+ T_\lambda(\nu)\,
+ (U_\lambda^A)_{i,j'}(U_\lambda^B)_{j,i'} .
+\end{equation}
+Here \(\nu\) lists all control and unswapped indices at the four sites.
+For each \(\lambda\), the array \(T_\lambda\) sums the control phases,
+scalar coefficients and unswapped matrix entries over the selected
+pairs \((e,f)\) with that label. These factors may vary between pairs
+with the same label. Only the two Pauli operators in~\eqref{eq:blockfactor}
+are common to all such pairs.
+
+We realize~\eqref{eq:blockfactor} with the network of
+Figure~\ref{fig:geometry}(c). At \(C\), send each index of \(\nu\)
+to its terminal over a unit-length segment. These wires cost
+\(4(1-p)q+2h\) in total. Join \(C\) to \(D_+=(z,0)\) and \(D_-=(-z,0)\)
+by two wires of dimension \(D_p\). On its incident indices, \(C\)
+uses the linear functional with entries
+\[
+   (\nu,\lambda_+,\lambda_-)\longmapsto
+   \one_{\lambda_+=\lambda_-}\,T_{\lambda_+}(\nu).
+\]
+This costs \(2z\log D_p\) for the two label wires. The site \(D_+\)
+has wires to \(A,B'\) and contracts its indices with the array
+\((U_{\lambda_+}^A)_{i,j'}\). The site \(D_-\) does the same for
+\(B,A'\) with \((U_{\lambda_-}^B)_{j,i'}\). Each of these last four
+wires has dimension \(2^{pq}\) and length
+\(\sqrt{(x-z)^2+y^2}=\sqrt{1-2xz+z^2}\).
+Contracting the three auxiliary sites leaves exactly~\eqref{eq:blockfactor}.
+The number of pairs summed in \(T_\lambda\) plays no role in the
+wire dimensions.
+
+It follows that
+\begin{align*}
+ H(R_k)
+ &\le 4(1-p)q+2h+2z\log D_p+4pq\sqrt{1-2xz+z^2}\\
+ &=w(I)-\delta pq+2z\log D_p\\
+ &\le w(I)-W A_0pm+W B_0s ,
+\end{align*}
+where we used \(q=9m/19\) and~\eqref{eq:labelcount}.
+Taking powers of two at scale \(W\) proves~\eqref{eq:low}.
+\end{proof}
+
+\section{Mean squared error after the correction}\label{sec:tails}
+It remains to bound \(M_k-R_k\), the sum over \(Y_e+Y'_f>s\).
+By Lemma~\ref{lem:orth}, the contribution of each pair of words to
+the mean squared error carries the weight \(|\eta_e|^2|\eta'_f|^2\).
+We first estimate this weight for one word under a random permutation.
+
+The two projections in Section~\ref{sec:projections} play different
+roles. A projected pair rejects a single error but accepts two
+errors, so a word consisting entirely of ones survives all pair
+projections. The single-qubit projections suppress precisely this
+high-weight extreme. For sparse words, we use the loss from both
+projections to pay for an exponential weight on the marked positions.
+
+\begin{lemma}[A weighted sampling bound]\label{lem:sampling}
+Fix an error word \(e\) of relative weight \(d=\wt(e)/N\).
+Mark \(pm\) of the retained positions, with \(0<p\le1\), and let
+\(Y_e\) count the ones in those positions after permutation. Set
+\(\lambda_p=1+0.495/p\) and \(g(p)=\log\lambda_p\).
+For the uniform permutation in one copy,
+\begin{align}
+ d\le0.05 &\quad\Longrightarrow\quad
+ \E_\pi \big[|\eta_e|^2\lambda_p^{Y_e}\big]\le N+1,
+ \label{eq:small}\\
+ d>0.05 &\quad\Longrightarrow\quad
+ \E_\pi |\eta_e|^2\le (N+1)\exp(-0.015m).
+ \label{eq:large}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+The permuted word has the distribution of \(N\) independent
+Bernoulli\((d)\) bits conditional on total weight \(Nd\).
+For \(0<d<1\), the ratio of consecutive binomial probabilities at
+\(j+1\) and \(j\) is \((N-j)d/((j+1)(1-d))\). This exceeds one
+for \(j<Nd\) and is less than one for \(j\ge Nd\). The mode \(Nd\)
+thus has probability at least \(1/(N+1)\). At \(d=0,1\) its probability
+is one. Conditioning on this event increases the expectation of any
+nonnegative variable by at most a factor of \(N+1\).
+
+In the independent model, each marked position contributes
+\(1-d+d\lambda_p=1+0.495d/p\) to the weighted expectation.
+A projected pair contributes the probability \((1-d)^2+d^2\) that
+its bits agree, by~\eqref{eq:pair}. A single projected bit contributes
+\(1-d+du\), by~\eqref{eq:single}. The unmarked retained bits each
+contribute one. Multiplying these factors gives
+\begin{equation}\label{eq:generating}
+ (1+0.495d/p)^{pm}\,
+ (1-2d+2d^2)^{0.245m}\,
+ (1-(1-u)d)^{0.01m}.
+\end{equation}
+The choice of \(\lambda_p\) makes \(p(\lambda_p-1)=0.495\).
+Thus the natural logarithm of the first factor is bounded above by
+\(0.495md\), uniformly in the fraction \(p\) of marked positions.
+
+Suppose \(d\le0.05\). Applying
+\(-\ln(1-v)\ge v+v^2/2\) to \(v=2d(1-d)\) gives
+\[
+ -\ln(1-2d+2d^2)\ge 2d(1-2d^2+d^3)\ge 1.99d .
+\]
+Using \(\ln(1+t)\le t\) and \(1-u>0.828\), the natural logarithm
+of~\eqref{eq:generating}, divided by \(m\), is at most
+\[
+ (0.495-0.245\cdot1.99-0.01\cdot0.828)d=-0.00083d\le0.
+\]
+This proves~\eqref{eq:small} after conditioning. For~\eqref{eq:large}
+omit the first factor of~\eqref{eq:generating}. If
+\(0.05<d\le0.95\), then \(2d(1-d)\ge0.095\), so the second factor is
+at most \(\exp(-0.245\cdot0.095m)\). If \(d>0.95\), the third factor
+is at most \((1-0.95\cdot0.828)^{0.01m}<\exp(-0.015m)\).
+The other factor in either case is at most one.
+\end{proof}
+
+\begin{lemma}\label{lem:high}
+For each nonzero control difference \(k\), with its associated \(p,s\),
+\begin{equation}\label{eq:high}
+ \E\frac{\fnorm{M_k-R_k}^2}{\fnorm I^2}
+ \le (1.01)^2\left[(N+1)^2\,2^{-g(p)s}
+                    +(N+1)\exp(-0.015m)\right].
+\end{equation}
+\end{lemma}
+\begin{proof}
+Apply Lemma~\ref{lem:orth} conditionally on the two permutations to
+the terms with \(Y_e+Y'_f>s\). For each pair \(e,f\), we must bound
+\[
+ \E_{\pi,\pi'}\big[|\eta_e|^2|\eta'_f|^2
+                          \one_{Y_e+Y'_f>s}\big].
+\]
+If both original relative weights are at most \(0.05\), use
+\(\one_{Y_e+Y'_f>s}\le\lambda_p^{Y_e+Y'_f-s}\).
+Independence of the two permutations and~\eqref{eq:small} bound the
+display by \((N+1)^2\lambda_p^{-s}\).
+If either relative weight exceeds \(0.05\), drop the indicator and the
+other squared factor and use~\eqref{eq:large} on that word. Summing
+the two bounds with weights \(|\alpha_e|^2|\alpha_f|^2\) costs at most
+\((\sum_e|\alpha_e|^2)^2\le(1.01)^2\).
+After averaging over the signs, the product estimate uses independence
+of the two permutations. Within each word the positions may be
+dependent, as accounted for by conditioning in Lemma~\ref{lem:sampling}.
+\end{proof}
+
+\section{Choosing the code and passing to arbitrary lengths}\label{sec:code}
+
+\subsection{One code for both estimates}
+Increasing \(s\) raises the bound on the spectral value of \(R_k\)
+in~\eqref{eq:low} and lowers the first term of the error bound
+in~\eqref{eq:high}. Its second term is independent of \(s\) and
+will be summed directly. For \(k\ne0\) with \(p=\wt(kG)/L>0\), we
+equate the two exponents that depend on \(s\). This gives
+\begin{equation}\label{eq:balance}
+ s=s(p)=\frac{A_0pm}{B_0+g(p)},\qquad
+ F(p)=\frac{A_0p}{1+B_0/g(p)},\qquad F(0)=0 .
+\end{equation}
+Indeed, \(-A_0pm+B_0s=-g(p)s=-mF(p)\).
+There is no rounding loss because \(Y_e+Y'_f\le s\) uses a real
+threshold and~\eqref{eq:labelcount} already accounts for its floor.
+
+When \(p\) is small, the common decay rate \(F(p)\) is small as well.
+A random linear code compensates for this because words of small
+relative weight are rare. Write
+\(H_2(p)=-p\log p-(1-p)\log(1-p)\), with \(0\log0=0\).
+For each relative weight \(p\), the next proof adds the exponent from
+the binomial probability to the decay rate \(F(p)\). The sum exceeds
+the chosen control rate \(\rho\) uniformly in \(p\). More precisely,
+\begin{equation}\label{eq:gap}
+  \frac{1-H_2(p)}{19}+F(p)>0.01838\qquad(0\le p\le1).
+\end{equation}
+Section~\ref{sec:certificate} proves it by an explicit polynomial bound.
+
+\begin{proposition}\label{prop:special}
+For all sufficiently large \(m\) as in~\eqref{eq:parameters}, every
+\(\psi\) satisfying~\eqref{eq:good} obeys
+\[
+ \log\chi(\psi)\ge \frac{11}{39}h-\frac{W}{2(1+x)}.
+\]
+The threshold for \(m\) is independent of both \(\psi\) and its rank.
+\end{proposition}
+
+\begin{proof}
+\emph{Choosing the code.}
+First draw \(G\) with independent uniform binary entries, without
+conditioning on its rank. For each \(k\ne0\), its dot products with
+the \(L\) columns are independent fair bits. Thus \(\wt(kG)\) has
+the binomial distribution with parameters \(L,1/2\). For \(p=j/L\),
+the bound \(\binom Lj\le2^{L H_2(p)}\) follows from
+\(\binom Lj p^j(1-p)^{L-j}\le1\), with the endpoints treated directly.
+Since \(L=m/19\), the expected contribution of all differences of
+weight \(j\) is bounded by
+\[
+ (2^h-1)\,\underbrace{2^{-L}\binom Lj}_{\prob_G\{\wt(kG)=j\}}
+ \,2^{-mF(p)}
+ \le 2^{h-m[(1-H_2(p))/19+F(p)]}.
+\]
+This calculation uses only the distribution for each \(k\ne0\).
+It requires no independence between codewords. Summing over the
+\(L+1\) weights and applying~\eqref{eq:gap} gives
+\begin{align}
+ \E_G\sum_{k\ne0}2^{-mF(\wt(kG)/L)}
+ &=(2^h-1)\sum_{j=0}^L2^{-L}\binom Lj\,2^{-mF(j/L)}
+ \notag\\
+ &\le (L+1)\,2^{h-0.01838m}
+ \le (L+1)\,2^{-0.00002m}=:\beta_m .
+ \label{eq:codesum}
+\end{align}
+Here \(L=m/19\) and \(h\le0.01836m\). Choose a matrix with sum at most
+\(\beta_m\). For large \(m\), \(\beta_m<1\). A nonzero \(k\) in the
+left kernel would contribute one, so this matrix has full row rank.
+The choice of \(G\) depends only on the length. We use the same
+matrix in both copies for every input at that length.
+
+\emph{Bounding the correction.}
+For this \(G\), put \(R=\sum_{k\ne0}R_k\) with the thresholds
+in~\eqref{eq:balance}. For every pair of permutations and signs,
+Lemma~\ref{lem:low}
+and~\eqref{eq:subadd} give
+\[
+ \sup_H\frac{\Phi_{H,S}(R)}{\Phi_{H,S}(I)}
+ \le \sum_{k\ne0}2^{-mF(\wt(kG)/L)}\le\beta_m .
+\]
+For the norm estimate, the summands in
+\[
+ M-R-I=(M_0-I)+\sum_{k\ne0}(M_k-R_k)
+\]
+are orthogonal by control support. Summing~\eqref{eq:high} and
+using~\eqref{eq:zero} therefore yields
+\begin{equation}\label{eq:finalerr}
+ \E\frac{\fnorm{M-R-I}^2}{\fnorm I^2}
+ \le 0.0201+(1.01)^2
+ \left[(N+1)^2\beta_m+(N+1)2^h\exp(-0.015m)\right].
+\end{equation}
+The first term inside brackets tends to zero by~\eqref{eq:codesum}.
+For the second,
+\(2^h\exp(-0.015m)\le\exp[-(0.015-\rho\ln2)m]\)
+and \(\rho\ln2<0.015\). Hence for all sufficiently large \(m\),
+the right side of~\eqref{eq:finalerr} is less than \(1/4\) and
+\(\beta_m\le1/4\). Choose permutations and signs for which the squared
+relative error is no larger than its expectation. This gives the
+first condition in~\eqref{eq:goal}. The second holds for every
+such choice by the bound on \(R\). Lemma~\ref{lem:source} applies
+to the matrices in~\eqref{eq:V}, so Lemma~\ref{lem:comparison} now
+gives~\eqref{eq:rank}. All length requirements depend only on the
+constants in~\eqref{eq:parameters} and~\eqref{eq:good}.
+\end{proof}
+
+\subsection{Removing the restrictions on fidelity and length}
+Proposition~\ref{prop:special} applies at high fidelity and only to
+lengths divisible by \(5700\). Tensor powers can enforce divisibility,
+but they can also drive the fidelity toward zero. We first show that
+passing from fidelity \(f>0\) to the input required by the proposition
+increases the rank by a factor of at most \(101/f\). This dependence
+on \(f\) will allow us to take tensor powers.
+
+\begin{lemma}[Clifford averaging]\label{lem:amplify}
+For every \(N\) and every nonzero \(v\) with \(f=\fid_N(v)>0\),
+there is a vector \(\psi\) satisfying the coefficient conditions
+in~\eqref{eq:good} with \(\chi(\psi)\le101\chi(v)/f\).
+\end{lemma}
+
+\begin{proof}
+Scale \(v\) so its \(\theta_N\) coefficient is one. This leaves its
+rank and fidelity unchanged. Write \(v=\theta_N+v_\perp\), where
+\(\nrm{v_\perp}_2^2=f^{-1}-1\). Since every nonzero binary character
+has mean zero, \(\E_b J^b v_\perp=0\).
+For \(K=\lceil100/f\rceil\), take \(K\) independent uniform choices
+\(b_1,\ldots,b_K\) and let \(\psi=K^{-1}\sum_{i=1}^K J^{b_i}v\).
+Its \(\theta_N\) coefficient is one for every choice. By independence,
+the cross terms in the expected squared length of the remainder vanish,
+so
+\[
+ \E\nrm{\psi-\theta_N}_2^2
+ =\frac{1}{K^2}\sum_{i=1}^K\E\nrm{J^{b_i}v_\perp}_2^2
+ =\frac{f^{-1}-1}{K}\le0.01 .
+\]
+Some realization has squared error at most \(0.01\). Every image has rank
+\(\chi(v)\), so \(\chi(\psi)\le K\chi(v)\le101\chi(v)/f\).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let \(N\) be a sufficiently large multiple of \(5700\) and set \(m=2N/3\).
+Take a nonzero \(N\)-qubit vector \(v\) with \(f=\fid_N(v)>0\) and
+\(r=\chi(v)\). Lemma~\ref{lem:amplify} and Proposition~\ref{prop:special}
+bound \(\log\chi(\psi)\) from above and below, respectively. Thus
+\begin{align}
+ \log(r/f)
+ &\ge \frac{11}{39}\lfloor\rho m\rfloor
+    -\frac{W}{2(1+x)}-\log101 \notag\\
+ &\ge \rate N-C_0,\qquad
+ C_0=\frac{11}{39}+\frac{W}{2(1+x)}+\log101 ,
+ \label{eq:uniform}
+\end{align}
+where
+\[
+ \rate=\frac{11}{39}\cdot\frac23\cdot\frac{459}{25000}
+       =\frac{561}{162500}.
+\]
+The first factor in \(\rate\) comes from the geometric comparison,
+the second from the fraction of qubits retained, and the third from
+the number of controls per retained qubit before rounding.
+Both \(C_0\) and the threshold for \(N\) are independent of \(f\).
+We can therefore apply~\eqref{eq:uniform} even when the input
+fidelity decreases exponentially with the length.
+
+Fix any \(n\ge1\) and any \(v\ne0\) on \(n\) qubits, with
+\(r=\chi(v)\) and \(f=\fid_n(v)\). If \(f=0\), the claim is immediate.
+Otherwise take \(t\) through positive multiples of \(5700\). Then
+\(N=nt\) is admissible. Tensoring a decomposition gives
+\(\chi(v^{\otimes t})\le r^t\) since a tensor product of stabilizer
+states is a stabilizer state. Squared fidelity is multiplicative,
+so \(\fid_{nt}(v^{\otimes t})=f^t\). Consequently~\eqref{eq:uniform}
+gives
+\[
+ t\log(r/f)\ge
+ \log\!\left(\frac{\chi(v^{\otimes t})}{f^t}\right)
+ \ge \rate nt-C_0 .
+\]
+Divide by \(t\) and let \(t\to\infty\). This proves~\eqref{eq:main},
+and the projection argument in Section~\ref{sec:intro}
+proves~\eqref{eq:approx}.
+\end{proof}
+
+\section{A certificate for the exponent}\label{sec:certificate}
+
+The code argument requires the left side of~\eqref{eq:gap} to exceed
+the control rate \(\rho=0.01836\) for every relative weight.
+We prove the slightly stronger threshold \(0.01838\) by enclosing
+the constants in rational intervals and reducing the remaining
+inequality to positivity of a cubic polynomial.
+
+\subsection{Elementary bounds}
+For \(a\ge1\), set \(v_a=(a-1)/(a+1)\) and
+\(L_J(a)=2\sum_{j=0}^{J-1}v_a^{2j+1}/(2j+1)\).
+Integrating the geometric series for \(2/(1-v^2)\) from zero to \(v_a\)
+gives the rational enclosures
+\begin{equation}\label{eq:logs}
+ L_J(a)\le\ln a\le U_J(a):=
+ L_J(a)+\frac{2v_a^{2J+1}}{(2J+1)(1-v_a^2)} .
+\end{equation}
+For the upper bound replace the denominator of each remaining term
+by \(2J+1\) and sum the geometric tail. The following endpoints are
+deliberately rounded outwards. For the logarithms use \(J=256\)
+in~\eqref{eq:logs}. For the square roots, compare squares of positive endpoints.
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Quantity & Lower bound & Upper bound\\
+\midrule
+\(\ln 2\)                    & \(0.69314718\) & \(0.69314719\)\\
+\(\ln(26/25)\)               & \(0.03922071\) & \(0.03922072\)\\
+\(\ln 25\)                   & \(3.21887582\) & \(3.21887583\)\\
+\(\sqrt{1-x^2}\)             & \(0.82849260\) & \(0.82849261\)\\
+\(\sqrt{1-2xz+z^2}\)         & \(0.85229103\) & \(0.85229104\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+In particular, since \(x=0.56,\ z=0.36\), the lower and upper bounds
+needed in~\eqref{eq:AB} are
+\begin{align*}
+ A_0&\ge
+ \frac{(36/19)(1-0.85229104)
+     -0.72(0.03922072/0.69314718)}
+      {2(0.56+0.82849261)}>0.0861,\\
+ B_0&\le
+ \frac{0.72(3.21887583/0.69314718)}
+      {2(0.56+0.82849260)}<1.205 .
+\end{align*}
+For completeness, \(1-0.95\cdot0.828=0.2134\), and
+\(L_{256}(1/0.2134)>1.5\), proving the last exponential bound in
+Lemma~\ref{lem:sampling}. We also have
+\(0.01836\cdot0.69314719<0.015\).
+
+\subsection{A uniform bound over all relative weights}
+To bound \(F(p)=A_0p/(1+B_0/g(p))\) from below, we need an upper
+bound on \(1/g(p)\). A tangent line suffices because this reciprocal
+is concave. To prove concavity, set \(l=0.495\) and write, for \(p>0\),
+\[
+ \frac{1}{g(p)}=\frac{\ln 2}{l}
+      \int_0^1p^t(p+l)^{1-t}\,dt .
+\]
+Indeed the integral equals \(l/\ln((p+l)/p)\). For
+\(f_t(p)=p^t(p+l)^{1-t}\), logarithmic differentiation yields
+\[
+ \frac{f_t''(p)}{f_t(p)}
+  =\left(\frac{t}{p}+\frac{1-t}{p+l}\right)^2
+    -\frac{t}{p^2}-\frac{1-t}{(p+l)^2}
+  =-\frac{t(1-t)l^2}{p^2(p+l)^2}\le0.
+\]
+Thus \(1/g\) is concave. Since \(g(l)=1\) and
+\(g'(p)=-l/((\ln2)p(p+l))\), the tangent line at \(l\) gives
+\begin{equation}\label{eq:tangent}
+ \frac1{g(p)}
+ \le 1-\frac1{2\ln2}+\frac{p}{0.99\ln2}
+ \le 0.279+1.458p.
+\end{equation}
+The binary entropy satisfies
+\((1-H_2)''(p)=1/((\ln2)p(1-p))\ge4/\ln2\) in the open interval.
+Since both \(1-H_2\) and its derivative vanish at \(1/2\),
+\[
+ 1-H_2(p)\ge \frac2{\ln2}(p-1/2)^2\ge2.88(p-1/2)^2 .
+\]
+By~\eqref{eq:balance} and~\eqref{eq:tangent}, it suffices to show
+\begin{equation}\label{eq:minorant}
+ \frac{2.88}{19}(p-0.5)^2+
+ \frac{0.0861p}{1.336195+1.75689p}>0.01838 .
+\end{equation}
+Indeed the denominator equals \(1+1.205(0.279+1.458p)\).
+Continuity covers \(p=0,1\).
+
+Set \(a=2.88/19,\ b=1.336195,\ d=1.75689,\ p_0=0.41\),
+\(t_0=p_0-0.5\), and \(v=p-p_0\). Subtract \(0.01838\) from the left
+side of~\eqref{eq:minorant} and multiply by \(b+dp>0\). The resulting
+polynomial \(\sum_{j=0}^3 a_jv^j\) has coefficients
+\begin{align*}
+ a_0&=(b+dp_0)(at_0^2-0.01838)+0.0861p_0,\\
+ a_1&=d(at_0^2-0.01838)+2at_0(b+dp_0)+0.0861,\\
+ a_2&=a(b+dp_0+2dt_0),\qquad a_3=ad.
+\end{align*}
+Rational substitution gives
+\(a_0>0.000027,\ |a_1|<0.000146,\ a_3>0\), and
+\(a_2-0.41a_3>0.15\). Since \(v\ge-0.41\), the polynomial exceeds
+\[
+ 0.000027-0.000146|v|+0.15v^2
+ \ge 0.000027-\frac{(0.000146)^2}{4\cdot0.15}>0.
+\]
+This proves~\eqref{eq:minorant} and hence~\eqref{eq:gap}. The difference
+between the certified threshold \(0.01838\) and the chosen rate
+\(0.01836\) is \(1/50000\).
+
+\section{Comparison with the sampling exponent}\label{sec:limits}
+
+How much of the gap to the sampling upper bound could we close by
+choosing a different geometry? Even for ideal inputs, the step that
+bounds the correction by a sum over individual control differences
+limits the exponent obtainable from this argument.
+
+\subsection{The cost of bounding each control difference separately}
+Keep the reflected triangles but allow \(0<x<1\) and set
+\(y=\sqrt{1-x^2}\). Consider the ideal input, before allowing any
+approximation error. In~\eqref{eq:M} only \(e=f=0\) contributes.
+For a control difference \(k\), write \(w_k\) for the number of data
+pairs swapped. Each swap replaces two wires of length two by two
+wires of length \(2y\). The control permutation is local on one
+end of the control bundle. Up to local permutations of factors, this
+block is a product of wires. Its spectral cost is therefore
+\[
+ H(M_k)=2h+4(q-w_k)+4y w_k=w(I)-4(1-y)w_k .
+\]
+Dividing \(\Phi_{H,S}(M_k)\) by \(\Phi_{H,S}(I)\) gives
+\(2^{-4(1-y)w_k/W}\) for every \(H\).
+
+For each coordinate, its swap indicator is a binary linear function
+of \(k\), so it is either zero throughout or one on half of the
+differences. In particular \(2^{-h}\sum_k w_k\le q/2\).
+Convexity of \(t\mapsto 2^{-4(1-y)t/W}\) gives
+\[
+ \sum_k 2^{-4(1-y)w_k/W}\ge 2^{h-2(1-y)q/W}.
+\]
+For ideal inputs, \(R_k=M_k\) for every \(k\ne0\).
+To prove the second inequality in~\eqref{eq:goal} by summing these
+relative spectral values, we would need the sum over \(k\ne0\) to be
+at most \(1/4\). Even the weaker requirement that it be less than one
+forces the sum including \(k=0\) to be less than two. Hence
+\(h<2(1-y)q/W+1\). The coefficient of \(h\) in~\eqref{eq:rank} is
+\((1-x)/(1+x)\). The asymptotic exponent per data pair available
+from this estimate is therefore at most
+\[
+ B(x)=\frac{1-x}{1+x}\frac{2(1-y)}W
+     =\frac{(1-x)(1-y)}{(1+x)(x+y)}<\frac1{27}.
+\]
+For the last inequality put \(x=2v(1+v)/(1+2v+2v^2)\), which runs
+over \((0,1)\) as \(v\) runs over \((0,\infty)\). Then
+\(y=(1+2v)/(1+2v+2v^2)\). Substituting gives
+\((1-x)/(1+x)=1/(1+2v)^2\) and
+\((1-y)/(x+y)=2v^2/(1+4v+2v^2)\), hence
+\[
+ B(x)=\frac{2}{v^{-2}+8v^{-1}+22+24v+8v^2}.
+\]
+Pairing \(v^{-2}\) with \(8v^2\) and \(8v^{-1}\) with \(24v\)
+bounds the denominator below by \(22+4\sqrt2+16\sqrt3>54\).
+Even ignoring the discarded qubits, the present encoding uses
+\(19q/9>2q\) input qubits. Thus bounding the ideal differences
+separately, with this encoding and the source estimate above, yields
+an exponent below \(1/54\) per input qubit. This calculation places
+no upper bound on the true stabilizer rank exponent.
+
+\subsection{A direct upper bound for positive error}
+Let \(\alpha=\pi/8\), \(\ket{+i}=(\ket0+i\ket1)/\sqrt2\), and set
+\(s_0=e^{i\alpha}\ket+\), \(s_1=e^{-i\alpha}\ket{+i}\).
+Expanding the two coordinates shows
+\[
+ \ket T=\frac{s_0+s_1}{2\cos\alpha}.
+\]
+For a uniform binary string \(b\) of length \(n\), the random vector
+\(Z_b=(\cos\alpha)^{-n}\bigotimes_{i=1}^n s_{b_i}\)
+has expectation \(\theta_n\) and squared norm \((\cos\alpha)^{-2n}\).
+Let \(\widehat\theta=r^{-1}\sum_{j=1}^r Z^{(j)}\) be the mean of \(r\)
+independent copies of \(Z_b\). The centered cross terms vanish, so
+\[
+ \E\nrm{\widehat\theta-\theta_n}_2^2
+ =\frac1r\E\nrm{Z_b-\theta_n}_2^2
+ =\frac{\E\nrm{Z_b}_2^2-\nrm{\theta_n}_2^2}{r}
+ =\frac{(\cos\alpha)^{-2n}-1}{r}.
+\]
+Some sample mean achieves at most this squared error. It has rank at
+most \(r\) because each sample is proportional to a stabilizer state.
+Thus for \(0<\eps<1\) we recover the
+exponential rate of~\cite{BG},
+\[
+ \chi_\eps(\theta_n)\le
+ \left\lceil\eps^{-2}\big((\cos\alpha)^{-2n}-1\big)\right\rceil .
+\]
+For fixed positive error below one, the bounds in this paper leave
+the interval between \(561/162500\) and
+\(-\log\cos^2(\pi/8)=0.2284466968\ldots\) open.
+
+\begin{thebibliography}{OAI26b}
+\small\raggedright
+\bibitem[BFG06]{BFG}
+Sergey Bravyi, David Fattal and Daniel Gottesman.
+\emph{GHZ extraction yield for multipartite stabilizer states}.
+Journal of Mathematical Physics \textbf{47}, 062106 (2006).
+\href{https://doi.org/10.1063/1.2203431}{doi:10.1063/1.2203431}.
+\arx{quant-ph/0504208}.
+
+\bibitem[BG16]{BG}
+Sergey Bravyi and David Gosset.
+\emph{Improved classical simulation of quantum circuits dominated by
+Clifford gates}. Physical Review Letters \textbf{116}, 250501 (2016).
+\href{https://doi.org/10.1103/PhysRevLett.116.250501}{doi:10.1103/PhysRevLett.116.250501}.
+\arx{1601.07601v3}.
+
+\bibitem[KS26]{KS}
+Amolak Ratan Kalra and Pulkit Sinha.
+\emph{Stabilizer ranks, Barnes Wall lattices and magic monotones}.
+Quantum \textbf{10}, 2179 (2026).
+\href{https://doi.org/10.22331/q-2026-07-29-2179}{doi:10.22331/q-2026-07-29-2179}.
+\arx{2503.04101v3}.
+
+\bibitem[LZ26]{LZ}
+Yinchen Liu and Huanyi Zhou.
+\emph{Exponential lower bounds on exact stabilizer rank of magic states}.
+Preprint, 2026. \arx{2612.02236v1}.
+
+\bibitem[OAI26a]{ETG}
+OpenAI. \emph{Euclidean geometry in the asymptotic spectrum of tensors}.
+OpenAI Math Release preprint, 24 November 2026 edition.
+\href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/paper.pdf}{Archived manuscript}.
+
+\bibitem[OAI26b]{ATG}
+OpenAI. \emph{Arithmetic tensor geometry}.
+OpenAI Math Release preprint, 11 December 2026 edition.
+\href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf}{Archived manuscript}
+and \href{\oaisource}{source}. The theorem numbers and links in
+Section~\ref{sec:prices} refer to revision
+\texttt{0a7d702ba75db81ba09de7600adeefcd637588c1}.
+
+\bibitem[SL26]{SL}
+Pulkit Sinha and Benjamin Lovitz.
+\emph{Improved bounds on stabilizer extent and Clifford rank}.
+Preprint, 2026. \arx{2610.06819v1}.
+\end{thebibliography}
+
+\end{document}
