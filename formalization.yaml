@@ -20,14 +20,15 @@ classification:
 
 sources:
   - title: An exponential lower bound on the approximate stabilizer rank of T-state powers
-    id: https://github.com/Imine20/An-exponential-lower-bound-on-the-approximate-stabilizer-rank-of--state-powers/blob/6e529c97182af719ea63258e0896a31a53b0c725/approximate_stabilizer_rank.pdf
+    authors: ["Yimin Lu", "Xuzhihan Ding"]
+    id: https://hexagonmath.org/2612.01599v1
     type: paper
     location: Theorem 1.1 and Sections 2–7, 13 December 2026
     relationship: formalizes
+    license: CC-BY-4.0
     note: >-
       The preprint assumes two planar spectral statements in Section 2.1.
       The Lean proof establishes sufficient finite-format estimates directly.
-      The archived version bears no author byline.
   - title: Arithmetic tensor geometry
     authors: ["OpenAI"]
     id: https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf
