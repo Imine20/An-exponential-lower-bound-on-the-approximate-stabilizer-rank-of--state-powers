@@ -1,0 +1,120 @@
+version: v0.4
+project:
+  name: An exponential lower bound on the approximate stabilizer rank of T-state powers
+  description: >-
+    For every positive integer n and every Euclidean error 0 ≤ ε < 1, the
+    approximate stabilizer rank of n copies of the T state is at least
+    (1 − ε²) 2^(561n/162500). The approximating vector may have any norm.
+    For every nonzero n-qubit vector v, its squared fidelity with the T-state
+    power is at most its stabilizer rank times 2^(−561n/162500).
+    The proof allows arbitrary complex coefficients and entangled stabilizer
+    states. It establishes the planar estimates needed for both bounds over
+    the complex numbers, so the conclusion has no tensor-geometry hypothesis.
+  authors: ["Imine Lu"]
+  responsible_maintainers: ["Imine Lu"]
+  license: MIT
+
+classification:
+  arxiv: [quant-ph]
+  msc2020: ["81P68"]
+
+sources:
+  - title: An exponential lower bound on the approximate stabilizer rank of T-state powers
+    id: https://github.com/Imine20/An-exponential-lower-bound-on-the-approximate-stabilizer-rank-of--state-powers/blob/6e529c97182af719ea63258e0896a31a53b0c725/approximate_stabilizer_rank.pdf
+    type: paper
+    location: Theorem 1.1 and Sections 2–7, 13 December 2026
+    relationship: formalizes
+    note: >-
+      The preprint assumes two planar spectral statements in Section 2.1.
+      The Lean proof establishes sufficient finite-format estimates directly.
+      The archived version bears no author byline.
+  - title: Arithmetic tensor geometry
+    authors: ["OpenAI"]
+    id: https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf
+    type: paper
+    location: Theorems 1.1, 4.2, 5.8 and 8.3
+    relationship: adapts
+    note: >-
+      Wire cost and correlation estimates for the tensor formats in this proof.
+      No claim is made to formalize the general spectral existence results.
+  - title: Exponential lower bounds on exact stabilizer rank of magic states
+    authors: ["Yinchen Liu", "Huanyi Zhou"]
+    id: https://arxiv.org/abs/2612.02236v1
+    type: paper
+    relationship: background
+    note: Reflected triangles and the controlled swap used in the source paper.
+  - title: GHZ extraction yield for multipartite stabilizer states
+    authors: ["Sergey Bravyi", "David Fattal", "Daniel Gottesman"]
+    id: https://doi.org/10.1063/1.2203431
+    type: paper
+    relationship: background
+    note: The needed tripartite decomposition is proved for the branches in this construction.
+  - title: Improved bounds on stabilizer extent and Clifford rank
+    authors: ["Pulkit Sinha", "Benjamin Lovitz"]
+    id: https://arxiv.org/abs/2610.06819v1
+    type: paper
+    location: Definition 2.14
+    relationship: background
+    note: Euclidean approximation convention used in Theorem 1.1.
+
+related_formalizations:
+  - id: https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence
+    relationship: builds-on
+    note: >-
+      OAI/UPSTREAM.tsv identifies the 122 Apache-2.0 modules used here.
+      Six files have Lean 4.36 compatibility edits and five adapt the robust
+      estimates to complex arrays. The other 111 are unchanged.
+
+status:
+  scope: >-
+    Both conclusions of Theorem 1.1 for all n ≥ 1. The comparator checks
+    TStateBounds.theorem_1_1 in Solution.lean. The only deliberate statement
+    hole is in the separate Challenge.lean specification.
+  sorry_count: 1
+  sorry_in_definitions: 0
+  axioms: [propext, Quot.sound, Classical.choice]
+  main_results:
+    - declaration: TStateBounds.theorem_1_1
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Quot.sound, Classical.choice]
+      comparator_config: comparator.json
+      literature_dependencies: []
+
+automation:
+  methods:
+    - method: agent
+      framework: OpenAI Codex
+      models: ["GPT-6"]
+      tool_setup: >-
+        Lean 4, Mathlib and cooperating coding agents. The maintainer supplied
+        the manuscript and requested the formalization, removal of the planar
+        hypothesis and preparation of this repository.
+      prompting_notes: >-
+        Agents developed the proof, adapted the upstream modules, wrote the
+        standalone comparison interface and prepared the documentation.
+  notes: No claim of a wholly human-written proof or of priority is made.
+
+fidelity:
+  divergences: >-
+    The theorem strengthens the paper by discharging the external inputs.
+    The comparison uses the computational basis and the full unitary
+    normalizer of the Pauli group. The two-wire bound uses label dimensions
+    that are powers of two. This restriction is internal to the proof.
+    General compatible spectra on the entire plane and the full tripartite
+    Clifford classification lie outside the scope of the formalization.
+
+review:
+  status: agent-reviewed
+  reviewers: ["OpenAI Codex (separate review agent)"]
+  notes: >-
+    A separate agent compared the pre-migration Lean result with the
+    manuscript, including rank minimization, error normalization, assumptions,
+    and the scope of the tensor estimates. This does not establish human
+    peer review, registry acceptance or novelty.
+
+alignment:
+  namespace: TStateBounds
+  statements:
+    - source: Theorem 1.1
+      lean: TStateBounds.theorem_1_1
