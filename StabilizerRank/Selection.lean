@@ -16,8 +16,8 @@ public import Mathlib.Tactic.Positivity
 /-!
 # Two finite selection steps
 
-The first selection, in lines 1059–1088, is made among all binary matrices,
-including those with nontrivial kernel. The second, in lines 1090–1121,
+The step “Choosing the code” selects from all binary matrices,
+including those with nontrivial kernel. The step “Bounding the correction”
 uses the same code for the spectral estimate and the squared error estimate.
 -/
 

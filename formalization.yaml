@@ -49,6 +49,13 @@ sources:
     type: paper
     relationship: background
     note: The needed tripartite decomposition is proved for the branches in this construction.
+  - title: Stabilizer ranks, Barnes Wall lattices and magic monotones
+    authors: ["Amolak Ratan Kalra", "Pulkit Sinha"]
+    id: https://doi.org/10.22331/q-2026-07-29-2179
+    type: paper
+    location: Section 5
+    relationship: background
+    note: Source for Clifford averaging, implemented here by a finite selection argument.
   - title: Improved bounds on stabilizer extent and Clifford rank
     authors: ["Pulkit Sinha", "Benjamin Lovitz"]
     id: https://arxiv.org/abs/2610.06819v1
@@ -108,10 +115,10 @@ review:
   status: agent-reviewed
   reviewers: ["OpenAI Codex (separate review agent)"]
   notes: >-
-    A separate agent compared the pre-migration Lean result with the
-    manuscript, including rank minimization, error normalization, assumptions,
-    and the scope of the tensor estimates. This does not establish human
-    peer review, registry acceptance or novelty.
+    Separate agents compared the Lean proof and the standalone Challenge
+    with Theorem 1.1, including rank minimization, error normalization,
+    assumptions and the scope of the tensor estimates. No human peer review,
+    registry acceptance or novelty is claimed.
 
 alignment:
   namespace: TStateBounds

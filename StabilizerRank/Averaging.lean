@@ -13,7 +13,7 @@ public import Mathlib.Tactic.FieldSimp
 /-!
 # Amplification by finite orbit averaging
 
-This is a deterministic proof of the sampling step in lines 1132–1155. For each
+This is a deterministic proof of the sampling step in the Clifford averaging lemma (`lem:amplify`). For each
 partial sum we select an image whose centered part has nonpositive real inner
 product with the accumulated error. No measure or independence is needed.
 -/

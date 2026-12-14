@@ -41,7 +41,7 @@ theorem amplify (v : State n) (hv : ⟪theta n, v⟫_ℂ = 1) :
     (fun b => norm_W_sub_theta b v) (fun b => D.rank_W b v)
     D.rank_zero D.rank_add D.rank_smul
 
-/-- Exponential form of the inequality at lines 1162–1169. All constants are independent of v. -/
+/-- Exponential form of the uniform bound (`eq:uniform`). All constants are independent of v. -/
 theorem uniform_loss (h : D.NearBound) :
     ∃ (k₀ : ℕ) (B : ℝ), 0 < B ∧ ∀ (N k : ℕ), N = 5700*k → k₀ ≤ k →
       ∀ v : State N, ⟪theta N, v⟫_ℂ = 1 →

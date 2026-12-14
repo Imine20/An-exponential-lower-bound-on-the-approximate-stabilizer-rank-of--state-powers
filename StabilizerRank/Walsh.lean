@@ -194,7 +194,7 @@ theorem signedBlocks_second_moment (A : κ → BitPair n → E) :
   intro k _
   exact pairSign_second_moment (A k)
 
-/-- The second moment at lines 773–785 in orthogonal block coordinates. The arrays a and b
+/-- The second moment (`eq:moment`) in orthogonal block coordinates. The arrays a and b
 include the projection factors of the two branches. For each control
 difference k the retained set of original label pairs may depend on k,
 but it is chosen independently of the signs. -/
@@ -234,7 +234,7 @@ theorem projected_mass_le (v : State n) (η : Bits n → ℂ) (hη : ∀ e, ‖�
   exact pow_le_pow_left₀ (mul_nonneg (norm_nonneg _) (norm_nonneg _))
     (mul_le_of_le_one_right (norm_nonneg _) (hη e)) 2
 
-/-- The zero-control residual at lines 800–806 omits exactly the ideal pair.
+/-- The zero-control residual (`eq:zero`) omits exactly the ideal pair.
 Both projection arrays share the same input vector but may come from
 different permutations. -/
 theorem zero_control_tail (v : State n) (η η' : Bits n → ℂ)
